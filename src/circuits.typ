@@ -12,15 +12,18 @@
 
 /// Explicit trajectory: via gives a polyline; controls gives 1 or 2 Bezier handles.
 /// Coordinates can be semantic layer sites. No connectivity is inferred.
+/// `mark` overrides the arrowhead with any CeTZ mark name, such as `">"`, `"|"`,
+/// `"o"`, `"+"`, `"x"`, or `"*"`. Keep `none` for the default effect-based head.
 #let projection(
   source, target, effect: "excitatory", color: rgb("426f91"),
   via: (), controls: (), dashed: false, label: none,
   label-at: 0.5, label-offset: (0, 0.15), weight: 1, target-gap: 0,
+  mark: none,
 ) = (
   source: source, target: target, effect: effect, color: color,
   via: via, controls: controls, dashed: dashed, label: label,
   label-at: label-at, label-offset: label-offset,
-  weight: weight, target-gap: target-gap,
+  weight: weight, target-gap: target-gap, mark: mark,
 )
 
 #let annotation(at, body, anchor: "center", color: rgb("536371"), size: none) = (
@@ -63,9 +66,10 @@
 /// Render one abstract node; exported for geometry checks and CeTZ composition.
 #let draw-node(n, at: none, font-size: 8pt, line-width: 1pt) = {
   import cetz.draw: group, translate, circle, rect, anchor, content, line
+  let outline = if n.at("border", default: true) { (paint: n.color, thickness: line-width * 0.75) } else { none }
   group(name: n.id, {
     translate(if at == none { n.at } else { at })
-    let pen = (paint: n.color, thickness: line-width * 0.75)
+    let pen = outline
     if n.shape == "circle" {
       circle((0, 0), radius: (n.width / 2, n.height / 2), fill: n.fill, stroke: pen)
     } else if n.shape == "layer" {
@@ -176,6 +180,7 @@
   }
   for p in connections {
     assert(p.effect in ("excitatory", "inhibitory", "unspecified", "directed"), message: "Unknown connection effect")
+    assert(p.at("mark", default: none) == none or type(p.mark) == str, message: "Connection mark must be a string or none")
     assert(p.via.len() == 0 or p.controls.len() == 0, message: "Choose via or controls for a projection")
     assert(p.controls.len() <= 2, message: "Use at most two Bezier control points")
     assert(p.label-at >= 0 and p.label-at <= 1, message: "label-at must be between 0 and 1")
@@ -192,7 +197,7 @@
         radius: 0.12, fill: g.fill,
         stroke: (paint: g.color, thickness: line-width * 0.5, dash: if g.dashed { "dashed" } else { "solid" }))
       if g.label != none {
-        content((x, y + g.height / 2 - 0.24), text(size: font-size, fill: g.label-color)[#g.label], anchor: "north")
+        content((x, y + g.height / 2 + 0.06), text(size: font-size, fill: g.label-color)[#g.label], anchor: "south")
       }
     }
     for r in regions { layers.draw-region(r, font-size: font-size) }
@@ -214,8 +219,13 @@
       let name = "__paradigm-edge-" + str(i)
       let pen = (paint: p.color, thickness: line-width * 0.85 * p.weight,
         cap: "round", join: "round", dash: if p.dashed { "dashed" } else { "solid" })
-      let mark = if p.effect == "inhibitory" { (end: "|", scale: 1.3, offset: p.target-gap) }
-        else if p.effect in ("excitatory", "directed") { (end: ">", scale: 1.1, offset: p.target-gap) } else { none }
+      let symbol = p.at("mark", default: none)
+      // Symmetric marks are centered on the path end; move them clear of the target.
+      let clearance = p.target-gap + if symbol in ("o", "+", "x", "*") { 0.12 } else { 0 }
+      let mark = if symbol != none {
+        (end: symbol, scale: 1.1, offset: clearance)
+      } else if p.effect == "inhibitory" { (end: "|", scale: 1.3, offset: p.target-gap) }
+        else if p.effect == "excitatory" { (end: ">", scale: 1.1, offset: p.target-gap) } else { none }
       if p.controls.len() > 0 {
         bezier(resolve(p.source), resolve(p.target), ..p.controls.map(resolve),
           name: name, stroke: pen, mark: mark)

@@ -31,6 +31,7 @@ MODEL_FAILURES = {
     "negative-node-size": "Diagram node dimensions must be positive",
     "negative-group-size": "Group dimensions must be positive",
     "conflicting-model-route": "Choose via or controls",
+    "unsupported-arrow": "Unsupported arrow mark",
 }
 
 

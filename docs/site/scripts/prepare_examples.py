@@ -14,6 +14,7 @@ EXAMPLES = [
     ('rate-model', ROOT / 'examples/rate-model.typ', 'Mathematical rate model', 'An equation block with input, readout, and a curved recurrent-state connection.', 'guides/models/'),
     ('state-model', ROOT / 'examples/state-model.typ', 'Hidden and observed states', 'Three latent states connected across time and to their observations.', 'guides/models/'),
     ('network-architecture', ROOT / 'examples/network-architecture.typ', 'Neural network architecture', 'Perspective plane arrays for an input, hidden layer, representation, and readout.', 'guides/models/'),
+    ('model-layout', ROOT / 'examples/model-layout.typ', 'Automatic layout', 'A two-block encoder frame, a readout, and a dashed skip connection, positioned by row and column.', 'guides/models/'),
     ('01-cell', TUTORIAL / '01-cell.typ', 'Your first cell', 'A labeled pyramidal cell.', 'getting-started/first-figure/'),
     ('02-connections', TUTORIAL / '02-connections.typ', 'Two connected cells', 'Excitatory and inhibitory projections between two cells.', 'guides/connections/'),
     ('03-layers', TUTORIAL / '03-layers.typ', 'Cortical layers', 'A pyramidal cell in a six-layer cortical stack.', 'guides/layers/'),

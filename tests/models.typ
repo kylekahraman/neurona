@@ -1,4 +1,4 @@
-#import "../lib.typ": diagram, block, node, model-layer, group, link, neuron, circuits
+#import "../lib.typ": diagram, block, node, model-layer, group, link, neuron, circuits, models, row, column, frame
 #import "../examples/feedback-model.typ": scene
 #import "@preview/cetz:0.3.4"
 #set page(width: auto, height: auto, margin: 5mm)
@@ -18,6 +18,36 @@
   ))
   assert(scene.connections.all(p => p.effect == "directed"))
   assert.eq(link("a.east", "b.west", directed: false).effect, "unspecified")
+  // Layout helpers place nodes by drawing bounds and keep IDs.
+  let laid = row((
+    block("a", $a$, width: 2, height: 0.8),
+    block("b", $b$, width: 4, height: 1.8),
+  ), gap: 1)
+  assert.eq(laid.map(n => n.id), ("a", "b"))
+  assert.eq(laid.at(0).at, (-2.5, 0))
+  assert.eq(laid.at(1).at, (1.5, 0))
+  let stack = column((
+    block("top", $t$, width: 2, height: 0.8),
+    block("bottom", $u$, width: 4, height: 1.8),
+  ), gap: 0.5, align: "left")
+  assert.eq(stack.at(0).at, (-1, 1.15))
+  assert.eq(stack.at(1).at, (0, -0.65))
+  let framed = frame(laid, label: [Box], padding: 0.25)
+  assert.eq(framed.at, (0, 0))
+  assert.eq(framed.width, 7.5)
+  assert.eq(framed.height, 2.3)
+  // A nested column moves as one unit inside a row.
+  let enc = column((
+    block("p", $p$, width: 1, height: 0.5),
+    block("q", $q$, width: 1, height: 0.5),
+  ), gap: 0.5)
+  let nested = row((enc, block("r", $r$, width: 1, height: 0.5)), gap: 1)
+  assert.eq(nested.map(n => n.at), ((-1, 0.5), (-1, -0.5), (1, 0)))
+  assert.eq(frame((nested.at(0), nested.at(1))).width, 1.9)
+  assert.eq(models.node-bounds(model-layer("p", width: 2, height: 4, planes: 3,
+    offset: (0.2, 0.1), slant: 0.4)).left, -1.4)
+  assert.eq(link("a.east", "b.west", arrow: "o").mark, "o")
+  assert.eq(link("a.east", "b.west", directed: false, arrow: "o").mark, none)
   // Resolve actual renderer anchors, not just constructor dictionaries.
   cetz.canvas({
     circuits.draw-node(block("b", $x$, at: (3, 2), width: 4, height: 2, ports: (out: (2, 0.4))))
@@ -65,6 +95,8 @@
   diagram(groups: (group(width: -1),))
 } else if case == "conflicting-model-route" {
   diagram(connections: (link((0, 0), (1, 1), via: ((1, 0),), controls: ((0, 1),)),))
+} else if case == "unsupported-arrow" {
+  link("a.east", "b.west", arrow: "+")
 } else if case == "invalid-plane-count" {
   diagram(nodes: (model-layer("x", planes: 0),))
 } else if case == "invalid-layer-grid" {

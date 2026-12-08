@@ -71,6 +71,41 @@ typst compile --root . --font-path fonts examples/feedback-model.typ feedback-mo
 The drawing functions inherit the document font; use `#set text(font: "Inter")`
 to apply it to your own labels. Mathematical notation retains its math font.
 
+## Automatic layout
+
+`row` and `column` position nodes from their drawing bounds, so unequal sizes
+keep a constant gap. An item may be a single node or an array from another
+layout call, so a stacked module moves as one unit. Both return the flattened
+nodes with new `at` positions. `at` is the center of the complete row or
+column; `align` sets cross-axis alignment.
+
+`frame` returns a background group that encloses the given placed nodes. It
+sizes itself and adds `padding` (default `0.45`) around the drawing bounds.
+Call it after placement. Labels and annotations are not measured.
+
+<Example name="model-layout" collapsed />
+
+```typst
+#import "lib.typ": diagram, block, row, column, frame, link
+#let encoder = column((
+  block("conv", [$W x + b$], width: 3.2),
+  block("act", [$phi(h)$], width: 3.2),
+), gap: 0.45)
+#let nodes = row((encoder, block("readout", [$C z$], width: 2.2)), gap: 1.5)
+#diagram(
+  nodes: nodes,
+  groups: (frame((nodes.at(0), nodes.at(1)), label: [Encoder]),),
+  connections: (link("conv.south", "act.north"), link("act.east", "readout.west")),
+  width: 110mm,
+)
+```
+
+Read the placed positions from the returned nodes when a route needs explicit
+waypoints, for example `nodes.at(0).at`. Set `border: false` on a `block` or
+`node` to draw a bare operator, for example `node("add", $+$, radius: 0.18,
+fill: none, border: false)`. Place arrows between it and its neighbours. The
+`link` end mark accepts `">"`, `"|"`, `"o"`, `"x"`, or `none`.
+
 ## Connections and composition
 
 `link` draws a directed signal-flow arrow. Use `dashed: true` to distinguish

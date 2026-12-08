@@ -6,6 +6,9 @@ The first public release is being prepared; it is not on Typst Universe yet.
 
 - Abstract model diagrams with equation blocks, circular states, named ports,
   background groups, neutral directed links, and mixed biological components.
+- Automatic `row` and `column` layout with nested modules, drawing-bound gaps,
+  cross-axis alignment, and content-sized `frame` groups. Borderless operator
+  nodes and custom link arrow marks support compact architecture figures.
 - Perspective activity planes and stacked arrays for model architectures.
 - Worked examples for feedback across time, rate equations, latent-state models,
   and a neural network architecture.

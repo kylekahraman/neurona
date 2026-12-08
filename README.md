@@ -38,6 +38,27 @@ connection labels. `link` represents directed signal flow without a biological
 sign. Neurons are optional and can be mixed with abstract nodes. Positions,
 component sizes, and connection routes are explicit.
 
+For larger architectures, `row`, `column`, and `frame` place nodes and enclose
+modules without manual coordinates:
+
+```typst
+#import "lib.typ": diagram, block, row, column, frame, link
+#let encoder = column((
+  block("conv", [$W x + b$], width: 3.2),
+  block("act", [$phi(h)$], width: 3.2),
+), gap: 0.45)
+#let nodes = row((encoder, block("readout", [$C z$], width: 2.2)), gap: 1.5)
+#diagram(
+  nodes: nodes,
+  groups: (frame((nodes.at(0), nodes.at(1)), label: [Encoder]),),
+  connections: (link("conv.south", "act.north"), link("act.east", "readout.west")),
+  width: 100mm,
+)
+```
+
+Gaps are measured between drawing bounds. A nested `column` moves as one unit
+inside a `row`. Read `nodes.at(0).at` when a route needs explicit waypoints.
+
 See [feedback across time](examples/feedback-model.typ),
 [a mathematical rate model](examples/rate-model.typ),
 [hidden/observed states](examples/state-model.typ), and
