@@ -1,5 +1,7 @@
 # neurona
 
+[Native Rust and GPUI editor prototype](editor/README.md) · Run `cargo run --locked` from this directory. The documentation below covers the earlier Typst implementation.
+
 A modular Typst toolkit for neuroscience schematics: experimental paradigms, stimulus sequences, schematic neurons, laminar organization, compartment-specific circuit connections, and abstract model architectures. The output is vector artwork, with native Typst labels. The original timeline API remains available.
 
 [Documentation and visual gallery](https://kylekahraman.github.io/neurona/) · [Source](https://github.com/kylekahraman/neurona)

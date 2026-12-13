@@ -1,0 +1,17 @@
+[package]
+name = "neurona"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "neurona"
+path = "editor/main.rs"
+
+[dependencies]
+gpui = "0.3"
+gpui_platform = { version = "0.3", features = ["font-kit", "runtime_shaders", "wayland", "x11"] }
+
+[profile.dev]
+debug = 0
